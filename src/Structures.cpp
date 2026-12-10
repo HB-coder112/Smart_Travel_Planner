@@ -45,7 +45,10 @@ public:
         Node *previous = nullptr;
         Node *cur = head;
         if (!head)
-            { cout<<"Nothing here Empty!"<<endl;return;}
+        {
+            cout << "Nothing here Empty!" << endl;
+            return;
+        }
         while (cur)
         {
 
@@ -62,23 +65,29 @@ public:
 
                 delete cur;
                 size--;
-                cout<<"Deleted successfully"<<endl;
+                cout << "Deleted successfully" << endl;
                 return;
             }
 
             previous = cur;
             cur = cur->next;
         }
-        cout<<"Not found"<<endl;
+        cout << "Not found" << endl;
     }
 
-    bool Search(T key) const{
-        if(!head) {cout<<"Nothing here Empty!"<<endl;return false;}
-        Node* cur = head;
-        while(cur){
-           if(cur->data == key)
-           return true;
-           cur = cur->next;
+    bool Search(T key) const
+    {
+        if (!head)
+        {
+            cout << "Nothing here Empty!" << endl;
+            return false;
+        }
+        Node *cur = head;
+        while (cur)
+        {
+            if (cur->data == key)
+                return true;
+            cur = cur->next;
         }
         return false;
     }
@@ -96,96 +105,115 @@ public:
             cout << cur->data << " ";
             cur = cur->next;
         }
-        cout<<endl;
+        cout << endl;
     }
-    bool isEmpty() const{
-        return size==0;
+    bool isEmpty() const
+    {
+        return size == 0;
     }
-    unsigned int getSize() const{
+    unsigned int getSize() const
+    {
         return size;
     }
 };
 
 template <class T>
-class Stack {
+class Stack
+{
 private:
-    struct Node {
+    struct Node
+    {
         T data;
-        Node* next;
+        Node *next;
 
-        Node(T val): data(val), next(NULL){}
+        Node(T val) : data(val), next(NULL) {}
     };
-    Node* topNode;
+    Node *topNode;
     int count;
 
 public:
-    Stack(): topNode(NULL), count(0){}
+    Stack() : topNode(NULL), count(0) {}
 
-    ~Stack(){
+    ~Stack()
+    {
         clear();
     }
 
-    bool isEmpty() const{
+    bool isEmpty() const
+    {
         return topNode == NULL;
     }
 
-    int size() const{
+    int size() const
+    {
         return count;
     }
 
-    void push(T value){
-        Node* newNode = new Node(value);
+    void push(T value)
+    {
+        Node *newNode = new Node(value);
         newNode->next = topNode;
         topNode = newNode;
         count++;
     }
 
-    void pop() {
-        if(isEmpty()){
+    void pop()
+    {
+        if (isEmpty())
+        {
             cout << "Stack Underflow: nothing to pop." << endl;
             return;
         }
-        Node* temp = topNode;
+        Node *temp = topNode;
         topNode = topNode->next;
         delete temp;
         count--;
     }
 
-    T peek() const{
-        if(isEmpty()) {
-            cout<< "Stack is empty." << endl;
+    T peek() const
+    {
+        if (isEmpty())
+        {
+            cout << "Stack is empty." << endl;
             return T();
         }
         return topNode->data;
     }
 
-    void display() const{
-        if(isEmpty()){
-            cout<< "Stack is empty." << endl;
+    void display() const
+    {
+        if (isEmpty())
+        {
+            cout << "Stack is empty." << endl;
             return;
         }
 
-        Node* curr = topNode;
+        Node *curr = topNode;
 
-        cout<< "Top -> ";
-        while(curr != NULL){
+        cout << "Top -> ";
+        while (curr != NULL)
+        {
             cout << curr->data << " ";
             curr = curr->next;
         }
-        cout<< "<- Bottom" << endl;
+        cout << "<- Bottom" << endl;
     }
 
-    void clear(){
-        while(!isEmpty()) {
+    void clear()
+    {
+        while (!isEmpty())
+        {
             pop();
         }
     }
 };
 
 template <typename T>
-class BST {
+class BST
+{
 
-    struct Node {
+    struct Node
+    {
         T data;
         Node *left;
         Node *right;
@@ -195,7 +223,8 @@ class BST {
     Node *root;
     unsigned int size;
 
-    void clear(Node *node) {
+    void clear(Node *node)
+    {
         if (!node)
             return;
         clear(node->left);
@@ -203,8 +232,10 @@ class BST {
         delete node;
     }
 
-    Node *insert(Node *node, T val) {
-        if (!node) {
+    Node *insert(Node *node, T val)
+    {
+        if (!node)
+        {
             size++;
             return new Node(val);
         }
@@ -216,21 +247,24 @@ class BST {
         return node;
     }
 
-    Node *findMin(Node *node) const {
+    Node *findMin(Node *node) const
+    {
         if (!node || !node->left)
             return node;
 
         return findMin(node->left);
     }
 
-    Node *findMax(Node *node) const {
+    Node *findMax(Node *node) const
+    {
         if (!node || !node->right)
             return node;
 
         return findMax(node->right);
     }
 
-    Node *remove(Node *node, T key, bool &found) {
+    Node *remove(Node *node, T key, bool &found)
+    {
         if (!node)
             return nullptr;
 
@@ -238,20 +272,24 @@ class BST {
             node->left = remove(node->left, key, found);
         else if (key > node->data)
             node->right = remove(node->right, key, found);
-        else {
+        else
+        {
             found = true;
-            if (!node->left && !node->right) {
+            if (!node->left && !node->right)
+            {
                 delete node;
                 size--;
                 return nullptr;
             }
-            if (!node->left) {
+            if (!node->left)
+            {
                 Node *temp = node->right;
                 delete node;
                 size--;
                 return temp;
             }
-            if (!node->right) {
+            if (!node->right)
+            {
                 Node *temp = node->left;
                 delete node;
                 size--;
@@ -266,7 +304,8 @@ class BST {
         return node;
     }
 
-    bool search(Node *node, T key) const {
+    bool search(Node *node, T key) const
+    {
         if (!node)
             return false;
 
@@ -276,24 +315,30 @@ class BST {
         return (key < node->data) ? search(node->left, key) : search(node->right, key);
     }
 
-    void inorder(Node *node) const {
-        if (!node) return;
+    void inorder(Node *node) const
+    {
+        if (!node)
+            return;
 
         inorder(node->left);
         cout << node->data << " ";
         inorder(node->right);
     }
 
-    void preorder(Node *node) const {
-        if (!node)return;
+    void preorder(Node *node) const
+    {
+        if (!node)
+            return;
 
         cout << node->data << " ";
         preorder(node->left);
         preorder(node->right);
     }
 
-    void postorder(Node *node) const {
-        if (!node) return;
+    void postorder(Node *node) const
+    {
+        if (!node)
+            return;
 
         postorder(node->left);
         postorder(node->right);
@@ -303,18 +348,22 @@ class BST {
 public:
     BST() : root(nullptr), size(0) {}
 
-    ~BST() {
+    ~BST()
+    {
         clear(root);
         root = nullptr;
         size = 0;
     }
 
-    void Insert(T val) {
+    void Insert(T val)
+    {
         root = insert(root, val);
     }
 
-    void Delete(T key) {
-        if (!root) {
+    void Delete(T key)
+    {
+        if (!root)
+        {
             cout << "Empty!" << endl;
             return;
         }
@@ -323,31 +372,39 @@ public:
         cout << (found ? "Deleted successfully" : "Not found") << endl;
     }
 
-    bool Search(T key) const {
-        if (!root) {
+    bool Search(T key) const
+    {
+        if (!root)
+        {
             cout << "Empty!" << endl;
             return false;
         }
         return search(root, key);
     }
 
-    T FindMin() const {
-        if (!root) {
+    T FindMin() const
+    {
+        if (!root)
+        {
             throw out_of_range("Tree is empty");
         }
 
         return findMin(root)->data;
     }
 
-    T FindMax() const {
-        if (!root) {
+    T FindMax() const
+    {
+        if (!root)
+        {
             throw out_of_range("Tree is empty");
         }
         return findMax(root)->data;
     }
 
-    void Inorder() const {
-        if (!root) {
+    void Inorder() const
+    {
+        if (!root)
+        {
             cout << "Empty!" << endl;
             return;
         }
@@ -355,8 +412,10 @@ public:
         cout << endl;
     }
 
-    void Preorder() const {
-        if (!root) {
+    void Preorder() const
+    {
+        if (!root)
+        {
             cout << "Empty!" << endl;
             return;
         }
@@ -364,8 +423,10 @@ public:
         cout << endl;
     }
 
-    void Postorder() const {
-        if (!root) {
+    void Postorder() const
+    {
+        if (!root)
+        {
             cout << "Nothing here. Empty!" << endl;
             return;
         }
@@ -377,3 +438,117 @@ public:
     unsigned int getSize() const { return size; }
 };
 
+template <class T>
+class Queue
+{
+private:
+    struct Node
+    {
+        T data;
+        Node *next;
+    };
+    Node *front;
+    Node *rear;
+
+public:
+    Queue()
+    {
+        front = NULL;
+        rear = NULL;
+    }
+
+    bool isEmpty()
+    {
+        if (front == nullptr)
+            return true;
+
+        return false;
+    }
+
+    void enqueue(T value)
+    {
+        Node *newNode = new Node;
+
+        newNode->data = value;
+        newNode->next = nullptr;
+
+        if (isEmpty())
+        {
+            front = newNode;
+            rear = newNode;
+        }
+        else
+        {
+            rear->next = newNode;
+            rear = newNode;
+        }
+    }
+
+    void dequeue()
+    {
+        if (isEmpty())
+        {
+            cout << "\n Queue Underflow.";
+        }
+        else
+        {
+            Node *temp = front;
+
+            cout << temp->data << " deleted";
+
+            front = front->next;
+
+            if (front == NULL)
+            {
+                rear = NULL;
+            }
+
+            delete temp;
+        }
+    }
+
+    void peek()
+    {
+        if (isEmpty())
+        {
+            cout << "\n Queue is Empty";
+        }
+        else
+        {
+            cout << "\n Front Element:"
+                 << front->data;
+        }
+    }
+
+    void display()
+    {
+        if (isEmpty())
+        {
+            cout << "\n Queue is Empty";
+        }
+        else
+        {
+            Node *temp = front;
+
+            while (temp != nullptr)
+            {
+                cout << temp->data << " ";
+                temp = temp->next;
+            }
+        }
+    }
+
+    int size()
+    {
+        int count = 0;
+
+        Node *temp = front;
+
+        while (temp != nullptr)
+        {
+            count++;
+            temp = temp->next;
+        }
+        return count;
+    }
+};
