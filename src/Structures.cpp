@@ -449,12 +449,14 @@ private:
     };
     Node *front;
     Node *rear;
+    unsigned int size;
 
 public:
     Queue()
     {
-        front = NULL;
-        rear = NULL;
+        front = nullptr;
+        rear = nullptr;
+        size = 0;
     }
 
     bool isEmpty()
@@ -482,6 +484,7 @@ public:
             rear->next = newNode;
             rear = newNode;
         }
+        size++;
     }
 
     void dequeue()
@@ -493,17 +496,15 @@ public:
         else
         {
             Node *temp = front;
-
             cout << temp->data << " deleted" << endl;
-
             front = front->next;
-
             if (front == NULL)
             {
                 rear = NULL;
             }
 
             delete temp;
+            size--;
         }
     }
 
@@ -516,7 +517,7 @@ public:
         else
         {
             cout << "Front Element: "
-                 << front->data;
+                 << front->data << endl;
         }
     }
 
@@ -539,17 +540,8 @@ public:
         cout << endl;
     }
 
-    int size()
+    unsigned int getsize()
     {
-        int count = 0;
-
-        Node *temp = front;
-
-        while (temp != nullptr)
-        {
-            count++;
-            temp = temp->next;
-        }
-        return count;
+        return size;
     }
 };
