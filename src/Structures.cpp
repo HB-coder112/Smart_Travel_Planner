@@ -488,13 +488,13 @@ public:
     {
         if (isEmpty())
         {
-            cout << "\n Queue Underflow.";
+            throw underflow_error("queue is empty");
         }
         else
         {
             Node *temp = front;
 
-            cout << temp->data << " deleted";
+            cout << temp->data << " deleted" << endl;
 
             front = front->next;
 
@@ -511,11 +511,11 @@ public:
     {
         if (isEmpty())
         {
-            cout << "\n Queue is Empty";
+            cout << "\n Queue is Empty" << endl;
         }
         else
         {
-            cout << "\n Front Element:"
+            cout << "Front Element: "
                  << front->data;
         }
     }
@@ -536,6 +536,7 @@ public:
                 temp = temp->next;
             }
         }
+        cout << endl;
     }
 
     int size()
