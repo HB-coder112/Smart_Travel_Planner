@@ -106,6 +106,82 @@ public:
     }
 };
 
+template <class T>
+class Stack {
+private:
+    struct Node {
+        T data;
+        Node* next;
+
+        Node(T val): data(val), next(NULL){}
+    };
+    Node* topNode;
+    int count;
+
+public:
+    Stack(): topNode(NULL), count(0){}
+
+    ~Stack(){
+        clear();
+    }
+
+    bool isEmpty() const{
+        return topNode == NULL;
+    }
+
+    int size() const{
+        return count;
+    }
+
+    void push(T value){
+        Node* newNode = new Node(value);
+        newNode->next = topNode;
+        topNode = newNode;
+        count++;
+    }
+
+    void pop() {
+        if(isEmpty()){
+            cout << "Stack Underflow: nothing to pop." << endl;
+            return;
+        }
+        Node* temp = topNode;
+        topNode = topNode->next;
+        delete temp;
+        count--;
+    }
+
+    T peek() const{
+        if(isEmpty()) {
+            cout<< "Stack is empty." << endl;
+            return T();
+        }
+        return topNode->data;
+    }
+
+    void display() const{
+        if(isEmpty()){
+            cout<< "Stack is empty." << endl;
+            return;
+        }
+
+        Node* curr = topNode;
+
+        cout<< "Top -> ";
+        while(curr != NULL){
+            cout << curr->data << " ";
+            curr = curr->next;
+        }
+        cout<< "<- Bottom" << endl;
+    }
+
+    void clear(){
+        while(!isEmpty()) {
+            pop();
+        }
+    }
+};
+
 template <typename T>
 class BST {
 
