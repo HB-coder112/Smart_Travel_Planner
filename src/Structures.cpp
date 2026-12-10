@@ -104,3 +104,201 @@ public:
         return size;
     }
 };
+
+template <typename T>
+class BST {
+
+    struct Node {
+        T data;
+        Node *left;
+        Node *right;
+        Node(T x) : data(x), left(nullptr), right(nullptr) {}
+    };
+
+    Node *root;
+    unsigned int size;
+
+    void clear(Node *node) {
+        if (!node)
+            return;
+        clear(node->left);
+        clear(node->right);
+        delete node;
+    }
+
+    Node *insert(Node *node, T val) {
+        if (!node) {
+            size++;
+            return new Node(val);
+        }
+        if (val < node->data)
+            node->left = insert(node->left, val);
+        else if (val > node->data)
+            node->right = insert(node->right, val);
+
+        return node;
+    }
+
+    Node *findMin(Node *node) const {
+        if (!node || !node->left)
+            return node;
+
+        return findMin(node->left);
+    }
+
+    Node *findMax(Node *node) const {
+        if (!node || !node->right)
+            return node;
+
+        return findMax(node->right);
+    }
+
+    Node *remove(Node *node, T key, bool &found) {
+        if (!node)
+            return nullptr;
+
+        if (key < node->data)
+            node->left = remove(node->left, key, found);
+        else if (key > node->data)
+            node->right = remove(node->right, key, found);
+        else {
+            found = true;
+            if (!node->left && !node->right) {
+                delete node;
+                size--;
+                return nullptr;
+            }
+            if (!node->left) {
+                Node *temp = node->right;
+                delete node;
+                size--;
+                return temp;
+            }
+            if (!node->right) {
+                Node *temp = node->left;
+                delete node;
+                size--;
+                return temp;
+            }
+
+            Node *succ = findMin(node->right);
+            node->data = succ->data;
+            bool ignored = false;
+            node->right = remove(node->right, succ->data, ignored);
+        }
+        return node;
+    }
+
+    bool search(Node *node, T key) const {
+        if (!node)
+            return false;
+
+        if (key == node->data)
+            return true;
+
+        return (key < node->data) ? search(node->left, key) : search(node->right, key);
+    }
+
+    void inorder(Node *node) const {
+        if (!node) return;
+
+        inorder(node->left);
+        cout << node->data << " ";
+        inorder(node->right);
+    }
+
+    void preorder(Node *node) const {
+        if (!node)return;
+
+        cout << node->data << " ";
+        preorder(node->left);
+        preorder(node->right);
+    }
+
+    void postorder(Node *node) const {
+        if (!node) return;
+
+        postorder(node->left);
+        postorder(node->right);
+        cout << node->data << " ";
+    }
+
+public:
+    BST() : root(nullptr), size(0) {}
+
+    ~BST() {
+        clear(root);
+        root = nullptr;
+        size = 0;
+    }
+
+    void Insert(T val) {
+        root = insert(root, val);
+    }
+
+    void Delete(T key) {
+        if (!root) {
+            cout << "Empty!" << endl;
+            return;
+        }
+        bool found = false;
+        root = remove(root, key, found);
+        cout << (found ? "Deleted successfully" : "Not found") << endl;
+    }
+
+    bool Search(T key) const {
+        if (!root) {
+            cout << "Empty!" << endl;
+            return false;
+        }
+        return search(root, key);
+    }
+
+    T FindMin() const {
+        if (!root) {
+            cout << "Empty!" << endl;
+            return;
+        }
+
+        return findMin(root)->data;
+    }
+
+    T FindMax() const {
+        if (!root) {
+            cout << "Empty!" << endl;
+            return;
+        }
+        return findMax(root)->data;
+    }
+
+    void Inorder() const {
+        if (!root) {
+            cout << "Empty!" << endl;
+            return;
+        }
+        inorder(root);
+        cout << endl;
+    }
+
+    void Preorder() const {
+        if (!root) {
+            cout << "Empty!" << endl;
+            return;
+        }
+        preorder(root);
+        cout << endl;
+    }
+
+    void Postorder() const {
+        if (!root) {
+            cout << "Nothing here. Empty!" << endl;
+            return;
+        }
+        postorder(root);
+        cout << endl;
+    }
+
+    bool isEmpty() const { return size == 0; }
+    unsigned int getSize() const { return size; }
+};
+
