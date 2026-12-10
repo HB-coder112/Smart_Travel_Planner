@@ -1,4 +1,5 @@
 #include <iostream>
+#include <stdexcept>
 using namespace std;
 
 template <typename T>
@@ -256,8 +257,7 @@ public:
 
     T FindMin() const {
         if (!root) {
-            cout << "Empty!" << endl;
-            return;
+            throw out_of_range("Tree is empty");
         }
 
         return findMin(root)->data;
@@ -265,8 +265,7 @@ public:
 
     T FindMax() const {
         if (!root) {
-            cout << "Empty!" << endl;
-            return;
+            throw out_of_range("Tree is empty");
         }
         return findMax(root)->data;
     }
