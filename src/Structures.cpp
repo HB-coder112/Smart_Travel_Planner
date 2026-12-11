@@ -75,21 +75,19 @@ public:
         cout << "Not found" << endl;
     }
 
-    bool Search(T key) const
+    T *Search(T key)
     {
-        if (!head)
-        {
-            cout << "Nothing here Empty!" << endl;
-            return false;
-        }
         Node *cur = head;
+
         while (cur)
         {
             if (cur->data == key)
-                return true;
+                return &cur->data;
+
             cur = cur->next;
         }
-        return false;
+
+        return nullptr;
     }
     void Display() const
     {
@@ -543,5 +541,110 @@ public:
     unsigned int getsize()
     {
         return size;
+    }
+};
+class Edge
+{
+public:
+    int destination_id;
+    double distance;
+    double traveltime;
+    double travelcost;
+    Edge(int id, double dist, double time, double cost)
+        : destination_id(id), distance(dist),
+          traveltime(time), travelcost(cost) {}
+    friend ostream &operator<<(ostream &out, const Edge &edge)
+    {
+        out << "Destination: " << edge.destination_id
+            << " | Distance: " << edge.distance
+            << " | Time: " << edge.traveltime
+            << " | Cost: " << edge.travelcost;
+
+        return out;
+    }
+};
+class Location
+{
+public:
+    int id;
+    string name;
+    string region;
+    bool active;
+    LinkedList<Edge> adjacencyList;
+    Location(int ID, string Name, string Region, bool Active)
+    {
+        id = ID;
+        name = Name;
+        region = Region;
+        active = Active;
+    }
+    friend ostream &operator<<(ostream &out, const Location &loc)
+    {
+        out << loc.id << " " << loc.name << " " << loc.region << " " << (loc.active ? " Yes " : " No ") << endl;
+        return out;
+    }
+    bool operator==(const Location &other) const
+    {
+        return id == other.id;
+    }
+};
+class Graph
+{
+
+    LinkedList<Location> locations;
+    BST<int> locationIndexes;
+
+public:
+    Graph()
+    {
+    }
+    void addLocation(Location data)
+    {
+
+        if (locationIndexes.Search(data.id))
+        {
+            cout << "Location ID already exists!" << endl;
+            return;
+        }
+
+        locations.Insert(data);
+        locationIndexes.Insert(data.id);
+    }
+    Location *findLocation(int id)
+    {
+        //   locations.Search();
+    }
+    void updateLocation()
+    {
+    }
+    void displayLocations()
+    {
+        locations.Display();
+        locationIndexes.Inorder();
+    }
+    void addRoute(int sourceID, int destID,
+                  double distance, double time, double cost)
+    {
+
+        Location *source = findLocation(sourceID);
+        Location *destination = findLocation(destID);
+
+        if (source == nullptr || destination == nullptr)
+        {
+            cout << "Location not found!" << endl;
+            return;
+        }
+
+        if (sourceID == destID)
+        {
+            cout << "A location cannot connect to itself!" << endl;
+            return;
+        }
+
+        Edge forward(destID, distance, time, cost);
+        Edge backward(sourceID, distance, time, cost);
+
+        source->adjacencyList.Insert(forward);
+        destination->adjacencyList.Insert(backward);
     }
 };
