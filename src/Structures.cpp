@@ -1,239 +1,219 @@
 #include <iostream>
+#include <string>
+#include <vector>
+#include <fstream>
+#include <sstream>
+#include <algorithm>
 #include <stdexcept>
+
 using namespace std;
 
 template <typename T>
-class LinkedList
-{
-    struct Node
-    {
+class LinkedList {
+    struct Node {
         T data;
-        Node *next;
+        Node* next;
         Node(T x) : data(x), next(nullptr) {}
     };
-    Node *head, *tail;
+    Node* head;
+    Node* tail;
     unsigned int size;
 
 public:
     LinkedList() : head(nullptr), tail(nullptr), size(0) {}
-    ~LinkedList()
-    {
-        if (!head)
-            return;
-        while (head)
-        {
-            Node *temp = head;
-            head = head->next;
+
+    ~LinkedList() {
+        Node* cur = head;
+        while (cur) {
+            Node* temp = cur;
+            cur = cur->next;
             delete temp;
         }
     }
 
-    void Insert(T data)
-    {
-        Node *node = new Node(data);
+    void Insert(T data) {
+        Node* node = new Node(data);
         if (!head)
             head = tail = node;
-        else
-        {
+        else {
             tail->next = node;
             tail = node;
         }
         size++;
     }
-    void Delete(T key)
-    {
-        Node *previous = nullptr;
-        Node *cur = head;
+
+    void insertAtHead(T data) {
+        Node* node = new Node(data);
         if (!head)
-        {
-            cout << "Nothing here Empty!" << endl;
-            return;
+            head = tail = node;
+        else {
+            node->next = head;
+            head = node;
         }
-        while (cur)
-        {
+        size++;
+    }
 
-            if (cur->data == key)
-            {
-                if (!previous)
-                    head = head->next;
+    bool Delete(T key) {
+        Node* prev = nullptr;
+        Node* cur = head;
+        while (cur) {
+            if (cur->data == key) {
+                if (!prev)
+                    head = cur->next;
                 else
-
-                    previous->next = cur->next;
+                    prev->next = cur->next;
 
                 if (cur == tail)
-                    tail = previous;
+                    tail = prev;
 
                 delete cur;
                 size--;
-                cout << "Deleted successfully" << endl;
-                return;
+                return true;
             }
-
-            previous = cur;
+            prev = cur;
             cur = cur->next;
         }
-        cout << "Not found" << endl;
+        return false;
     }
 
-    T *Search(T key)
-    {
-        Node *cur = head;
-
-        while (cur)
-        {
+    T* Search(T key) {
+        Node* cur = head;
+        while (cur) {
             if (cur->data == key)
                 return &cur->data;
 
             cur = cur->next;
         }
+        return nullptr;
+    }
+
+    T* getHeadData() const {
+        if (head)
+            return &head->data;
 
         return nullptr;
     }
-    void Display() const
-    {
+
+    Node* getHead() const {
+        return head;
+    }
+
+    T removeHead() {
         if (!head)
-        {
-            cout << "Nothing here. Empty!" << endl;
+            throw out_of_range("List is empty");
+
+        Node* temp = head;
+        T data = temp->data;
+        head = head->next;
+        if (!head)
+            tail = nullptr;
+
+        delete temp;
+        size--;
+        return data;
+    }
+
+    void Display() const {
+        Node* cur = head;
+        if (!cur) {
+            cout << "Nothing here. Empty!\n";
             return;
         }
-        Node *cur = head;
-        cout << "Displaying records" << endl;
-        while (cur)
-        {
+        while (cur) {
             cout << cur->data << " ";
             cur = cur->next;
         }
-        cout << endl;
+        cout << "\n";
     }
-    bool isEmpty() const
-    {
+
+    bool isEmpty() const {
         return size == 0;
     }
-    unsigned int getSize() const
-    {
+
+    unsigned int getSize() const {
         return size;
     }
 };
 
-template <class T>
-class Stack
-{
+template <typename T>
+class Stack {
 private:
-    struct Node
-    {
-        T data;
-        Node *next;
-
-        Node(T val) : data(val), next(NULL) {}
-    };
-    Node *topNode;
-    int count;
-
+    LinkedList<T> list;
 public:
-    Stack() : topNode(NULL), count(0) {}
-
-    ~Stack()
-    {
-        clear();
+    void push(T value) {
+        list.insertAtHead(value);
     }
 
-    bool isEmpty() const
-    {
-        return topNode == NULL;
+    T pop() {
+        return list.removeHead();
     }
 
-    int size() const
-    {
-        return count;
+    T peek() {
+        T* val = list.getHeadData();
+        if (!val)
+            throw out_of_range("Stack is empty");
+
+        return *val;
     }
 
-    void push(T value)
-    {
-        Node *newNode = new Node(value);
-        newNode->next = topNode;
-        topNode = newNode;
-        count++;
+    bool isEmpty() const {
+        return list.isEmpty();
     }
 
-    void pop()
-    {
-        if (isEmpty())
-        {
-            cout << "Stack Underflow: nothing to pop." << endl;
-            return;
-        }
-        Node *temp = topNode;
-        topNode = topNode->next;
-        delete temp;
-        count--;
-    }
-
-    T peek() const
-    {
-        if (isEmpty())
-        {
-            cout << "Stack is empty." << endl;
-            return T();
-        }
-        return topNode->data;
-    }
-
-    void display() const
-    {
-        if (isEmpty())
-        {
-            cout << "Stack is empty." << endl;
-            return;
-        }
-
-        Node *curr = topNode;
-
-        cout << "Top -> ";
-        while (curr != NULL)
-        {
-            cout << curr->data << " ";
-            curr = curr->next;
-        }
-        cout << "<- Bottom" << endl;
-    }
-
-    void clear()
-    {
-        while (!isEmpty())
-        {
-            pop();
-        }
+    unsigned int getSize() const {
+        return list.getSize();
     }
 };
 
 template <typename T>
-class BST
-{
+class Queue {
+private:
+    LinkedList<T> list;
+public:
+    void enqueue(T value) {
+        list.Insert(value);
+    }
 
-    struct Node
-    {
+    T dequeue() {
+        return list.removeHead();
+    }
+
+    T peek() {
+        T* val = list.getHeadData();
+        if (!val)
+            throw out_of_range("Queue is empty");
+
+        return *val;
+    }
+
+    bool isEmpty() const {
+        return list.isEmpty();
+    }
+
+    unsigned int getSize() const {
+        return list.getSize();
+    }
+};
+
+template <typename T>
+class BST {
+    struct Node {
         T data;
-        Node *left;
-        Node *right;
+        Node *left, *right;
         Node(T x) : data(x), left(nullptr), right(nullptr) {}
     };
-
     Node *root;
     unsigned int size;
 
-    void clear(Node *node)
-    {
-        if (!node)
-            return;
+    void clear(Node *node) {
+        if (!node) return;
         clear(node->left);
         clear(node->right);
         delete node;
     }
 
-    Node *insert(Node *node, T val)
-    {
-        if (!node)
-        {
+    Node* insert(Node *node, T val) {
+        if (!node) {
             size++;
             return new Node(val);
         }
@@ -245,24 +225,21 @@ class BST
         return node;
     }
 
-    Node *findMin(Node *node) const
-    {
+    Node* findMin(Node *node) const {
         if (!node || !node->left)
             return node;
 
         return findMin(node->left);
     }
 
-    Node *findMax(Node *node) const
-    {
+    Node* findMax(Node *node) const {
         if (!node || !node->right)
             return node;
 
         return findMax(node->right);
     }
 
-    Node *remove(Node *node, T key, bool &found)
-    {
+    Node* remove(Node *node, T key, bool &found) {
         if (!node)
             return nullptr;
 
@@ -270,30 +247,25 @@ class BST
             node->left = remove(node->left, key, found);
         else if (key > node->data)
             node->right = remove(node->right, key, found);
-        else
-        {
+        else {
             found = true;
-            if (!node->left && !node->right)
-            {
+            if (!node->left && !node->right) {
                 delete node;
                 size--;
                 return nullptr;
             }
-            if (!node->left)
-            {
+            if (!node->left) {
                 Node *temp = node->right;
                 delete node;
                 size--;
                 return temp;
             }
-            if (!node->right)
-            {
+            if (!node->right) {
                 Node *temp = node->left;
                 delete node;
                 size--;
                 return temp;
             }
-
             Node *succ = findMin(node->right);
             node->data = succ->data;
             bool ignored = false;
@@ -302,349 +274,705 @@ class BST
         return node;
     }
 
-    bool search(Node *node, T key) const
-    {
+    bool search(Node *node, T key) const {
         if (!node)
             return false;
-
         if (key == node->data)
             return true;
 
         return (key < node->data) ? search(node->left, key) : search(node->right, key);
     }
 
-    void inorder(Node *node) const
-    {
-        if (!node)
-            return;
+public:
+    BST() : root(nullptr), size(0) {}
+
+    ~BST() {
+        clear(root);
+    }
+
+    void Insert(T val) {
+        root = insert(root, val);
+    }
+
+    void Delete(T key) {
+        bool found = false;
+        root = remove(root, key, found);
+    }
+
+    bool Search(T key) const {
+        return search(root, key);
+    }
+
+    T FindMin() const {
+        if (!root)
+            throw out_of_range("Tree is empty");
+
+        return findMin(root)->data;
+    }
+
+    T FindMax() const {
+        if (!root)
+            throw out_of_range("Tree is empty");
+
+        return findMax(root)->data;
+    }
+
+    void inorder(Node *node) const {
+        if (!node) return;
 
         inorder(node->left);
         cout << node->data << " ";
         inorder(node->right);
     }
 
-    void preorder(Node *node) const
-    {
-        if (!node)
-            return;
+    void preorder(Node *node) const {
+        if (!node) return;
 
         cout << node->data << " ";
         preorder(node->left);
         preorder(node->right);
     }
 
-    void postorder(Node *node) const
-    {
-        if (!node)
-            return;
+    void postorder(Node *node) const {
+        if (!node) return;
 
         postorder(node->left);
         postorder(node->right);
         cout << node->data << " ";
     }
 
-public:
-    BST() : root(nullptr), size(0) {}
-
-    ~BST()
-    {
-        clear(root);
-        root = nullptr;
-        size = 0;
-    }
-
-    void Insert(T val)
-    {
-        root = insert(root, val);
-    }
-
-    void Delete(T key)
-    {
-        if (!root)
-        {
-            cout << "Empty!" << endl;
-            return;
-        }
-        bool found = false;
-        root = remove(root, key, found);
-        cout << (found ? "Deleted successfully" : "Not found") << endl;
-    }
-
-    bool Search(T key) const
-    {
-        if (!root)
-        {
-            cout << "Empty!" << endl;
-            return false;
-        }
-        return search(root, key);
-    }
-
-    T FindMin() const
-    {
-        if (!root)
-        {
-            throw out_of_range("Tree is empty");
-        }
-
-        return findMin(root)->data;
-    }
-
-    T FindMax() const
-    {
-        if (!root)
-        {
-            throw out_of_range("Tree is empty");
-        }
-        return findMax(root)->data;
-    }
-
-    void Inorder() const
-    {
-        if (!root)
-        {
-            cout << "Empty!" << endl;
+    void Inorder() const {
+        if (!root) {
+            cout << "Empty!\n";
             return;
         }
         inorder(root);
-        cout << endl;
+        cout << "\n";
     }
 
-    void Preorder() const
-    {
-        if (!root)
-        {
-            cout << "Empty!" << endl;
+    void Preorder() const {
+        if (!root) {
+            cout << "Empty!\n";
             return;
         }
         preorder(root);
-        cout << endl;
+        cout << "\n";
     }
 
-    void Postorder() const
-    {
-        if (!root)
-        {
-            cout << "Nothing here. Empty!" << endl;
+    void Postorder() const {
+        if (!root) {
+            cout << "Empty!\n";
             return;
         }
         postorder(root);
-        cout << endl;
+        cout << "\n";
     }
 
-    bool isEmpty() const { return size == 0; }
-    unsigned int getSize() const { return size; }
-};
-
-template <class T>
-class Queue
-{
-private:
-    struct Node
-    {
-        T data;
-        Node *next;
-    };
-    Node *front;
-    Node *rear;
-    unsigned int size;
-
-public:
-    Queue()
-    {
-        front = nullptr;
-        rear = nullptr;
-        size = 0;
+    bool isEmpty() const {
+        return size == 0;
     }
 
-    bool isEmpty()
-    {
-        if (front == nullptr)
-            return true;
-
-        return false;
-    }
-
-    void enqueue(T value)
-    {
-        Node *newNode = new Node;
-
-        newNode->data = value;
-        newNode->next = nullptr;
-
-        if (isEmpty())
-        {
-            front = newNode;
-            rear = newNode;
-        }
-        else
-        {
-            rear->next = newNode;
-            rear = newNode;
-        }
-        size++;
-    }
-
-    void dequeue()
-    {
-        if (isEmpty())
-        {
-            throw underflow_error("queue is empty");
-        }
-        else
-        {
-            Node *temp = front;
-            cout << temp->data << " deleted" << endl;
-            front = front->next;
-            if (front == NULL)
-            {
-                rear = NULL;
-            }
-
-            delete temp;
-            size--;
-        }
-    }
-
-    void peek()
-    {
-        if (isEmpty())
-        {
-            cout << "\n Queue is Empty" << endl;
-        }
-        else
-        {
-            cout << "Front Element: "
-                 << front->data << endl;
-        }
-    }
-
-    void display()
-    {
-        if (isEmpty())
-        {
-            cout << "\n Queue is Empty";
-        }
-        else
-        {
-            Node *temp = front;
-
-            while (temp != nullptr)
-            {
-                cout << temp->data << " ";
-                temp = temp->next;
-            }
-        }
-        cout << endl;
-    }
-
-    unsigned int getsize()
-    {
+    unsigned int getSize() const {
         return size;
     }
 };
-class Edge
-{
-public:
-    int destination_id;
-    double distance;
-    double traveltime;
-    double travelcost;
-    Edge(int id, double dist, double time, double cost)
-        : destination_id(id), distance(dist),
-          traveltime(time), travelcost(cost) {}
-    friend ostream &operator<<(ostream &out, const Edge &edge)
-    {
-        out << "Destination: " << edge.destination_id
-            << " | Distance: " << edge.distance
-            << " | Time: " << edge.traveltime
-            << " | Cost: " << edge.travelcost;
 
-        return out;
+class Edge {
+public:
+    int destinationID;
+    double distance;
+    double travelTime;
+    double travelCost;
+
+    Edge(int destID = 0, double dist = 0, double time = 0, double cost = 0)
+        : destinationID(destID), distance(dist), travelTime(time), travelCost(cost) {}
+
+    bool operator == (const Edge& other) const {
+        return destinationID == other.destinationID;
     }
 };
-class Location
-{
+
+class Location {
 public:
     int id;
     string name;
     string region;
     bool active;
     LinkedList<Edge> adjacencyList;
-    Location(int ID, string Name, string Region, bool Active)
-    {
-        id = ID;
-        name = Name;
-        region = Region;
-        active = Active;
-    }
-    friend ostream &operator<<(ostream &out, const Location &loc)
-    {
-        out << loc.id << " " << loc.name << " " << loc.region << " " << (loc.active ? " Yes " : " No ") << endl;
-        return out;
-    }
-    bool operator==(const Location &other) const
-    {
+
+    Location() : id(0), active(true) {}
+    Location(int ID, string Name, string Region, bool Active = true)
+        : id(ID), name(Name), region(Region), active(Active) {}
+
+    bool operator == (const Location& other) const {
         return id == other.id;
     }
 };
-class Graph
-{
 
+class Graph {
+private:
     LinkedList<Location> locations;
     BST<int> locationIndexes;
 
 public:
-    Graph()
-    {
-    }
-    void addLocation(Location data)
-    {
-
-        if (locationIndexes.Search(data.id))
-        {
-            cout << "Location ID already exists!" << endl;
+    void addLocation(const Location& loc) {
+        if (locationIndexes.Search(loc.id)) {
+            cout << "Location ID already exists!\n";
             return;
         }
+        locations.Insert(loc);
+        locationIndexes.Insert(loc.id);
+    }
 
-        locations.Insert(data);
-        locationIndexes.Insert(data.id);
+    void updateLocation(int id, const string& name, const string& region, bool active) {
+        auto node = locations.getHead();
+        while (node) {
+            if (node->data.id == id) {
+                node->data.name = name;
+                node->data.region = region;
+                node->data.active = active;
+                cout << "Location updated successfully.\n";
+                return;
+            }
+            node = node->next;
+        }
+        cout << "Location not found.\n";
     }
-    Location *findLocation(int id)
-    {
-        //   locations.Search();
-    }
-    void updateLocation()
-    {
-    }
-    void displayLocations()
-    {
-        locations.Display();
-        locationIndexes.Inorder();
-    }
-    void addRoute(int sourceID, int destID,
-                  double distance, double time, double cost)
-    {
 
-        Location *source = findLocation(sourceID);
-        Location *destination = findLocation(destID);
-
-        if (source == nullptr || destination == nullptr)
-        {
-            cout << "Location not found!" << endl;
+    void removeLocation(int id) {
+        if (!locationIndexes.Search(id)) {
+            cout << "Location not found.\n";
             return;
         }
+        auto node = locations.getHead();
+        while (node) {
+            if (node->data.id != id) {
+                node->data.adjacencyList.Delete(Edge(id, 0, 0, 0));
+            }
+            node = node->next;
+        }
+        locations.Delete(Location(id, "", "", false));
+        locationIndexes.Delete(id);
+        cout << "Location removed successfully.\n";
+    }
 
-        if (sourceID == destID)
-        {
-            cout << "A location cannot connect to itself!" << endl;
+    Location* findLocationById(int id) const {
+        auto node = locations.getHead();
+        while (node) {
+            if (node->data.id == id && node->data.active)
+                return &node->data;
+
+            node = node->next;
+        }
+        return nullptr;
+    }
+
+    Location* findLocationByName(const string& name) const {
+        auto node = locations.getHead();
+        while (node) {
+            if (node->data.name == name && node->data.active)
+                return &node->data;
+
+            node = node->next;
+        }
+        return nullptr;
+    }
+
+    void addRoute(int sourceID, int destID, double distance, double time, double cost) {
+        Location* source = findLocationById(sourceID);
+        Location* destination = findLocationById(destID);
+
+        if (!source || !destination) {
+            cout << "Location not found!\n";
             return;
         }
+        if (distance < 0 || time < 0 || cost < 0) {
+            cout << "Distance, time, and cost cannot be negative!\n";
+            return;
+        }
+        if (!source->active || !destination->active) {
+            cout << "One or both locations are inactive.\n";
+            return;
+        }
+        if (sourceID == destID) {
+            cout << "A location cannot connect to itself!\n";
+            return;
+        }
+        auto edgeNode = source->adjacencyList.getHead();
+        while (edgeNode) {
+            if (edgeNode->data.destinationID == destID) {
+                cout << "Route already exists. Use update instead.\n";
+                return;
+            }
+            edgeNode = edgeNode->next;
+        }
+        source->adjacencyList.Insert(Edge(destID, distance, time, cost));
+        destination->adjacencyList.Insert(Edge(sourceID, distance, time, cost));
+        cout << "Route added successfully.\n";
+    }
 
-        Edge forward(destID, distance, time, cost);
-        Edge backward(sourceID, distance, time, cost);
+    void updateRoute(int src, int dst, double dist, double time, double cost) {
+        if (dist < 0 || time < 0 || cost < 0) {
+            cout << "Distance, time, and cost cannot be negative.\n";
+            return;
+        }
+        Location* source = findLocationById(src);
+        Location* destination = findLocationById(dst);
+        if (!source || !destination || !source->active || !destination->active || src == dst) {
+            cout << "Invalid source or destination.\n";
+            return;
+        }
+        source->adjacencyList.Delete(Edge(dst, 0, 0, 0));
+        destination->adjacencyList.Delete(Edge(src, 0, 0, 0));
+        source->adjacencyList.Insert(Edge(dst, dist, time, cost));
+        destination->adjacencyList.Insert(Edge(src, dist, time, cost));
+        cout << "Route updated successfully.\n";
+    }
 
-        source->adjacencyList.Insert(forward);
-        destination->adjacencyList.Insert(backward);
+    void removeRoute(int sourceID, int destID) {
+        Location* source = findLocationById(sourceID);
+        Location* destination = findLocationById(destID);
+        if (source)
+            source->adjacencyList.Delete(Edge(destID, 0, 0, 0));
+        if (destination)
+            destination->adjacencyList.Delete(Edge(sourceID, 0, 0, 0));
+
+        cout << "Route removed (if it existed).\n";
+    }
+
+    void displayLocations() const {
+        auto node = locations.getHead();
+        bool found = false;
+        while (node) {
+            if (node->data.active) {
+                cout << "ID: " << node->data.id << " | Name: " << node->data.name
+                     << " | Region: " << node->data.region << "\n";
+                found = true;
+            }
+            node = node->next;
+        }
+        if (!found)
+            cout << "No locations available.\n";
+    }
+
+    void displayRoutes() const {
+        auto node = locations.getHead();
+        bool found = false;
+        while (node) {
+            if (node->data.active) {
+                auto edgeNode = node->data.adjacencyList.getHead();
+                while (edgeNode) {
+                    Location* dest = findLocationById(edgeNode->data.destinationID);
+                    if (dest && dest->active) {
+                        cout << node->data.name << " -> " << dest->name
+                             << " | Dist: " << edgeNode->data.distance
+                             << " | Time: " << edgeNode->data.travelTime
+                             << " | Cost: " << edgeNode->data.travelCost << "\n";
+                        found = true;
+                    }
+                    edgeNode = edgeNode->next;
+                }
+            }
+            node = node->next;
+        }
+        if (!found)
+            cout << "No routes available.\n";
+    }
+
+    int getMaxID() const {
+        int maxId = 0;
+        auto node = locations.getHead();
+        while (node) {
+            if (node->data.id > maxId)
+                maxId = node->data.id;
+
+            node = node->next;
+        }
+        return maxId;
+    }
+
+    vector<int> BFS(int startID) {
+        vector<int> result;
+        Location* start = findLocationById(startID);
+        if (!start || !start->active || startID < 0)
+            return result;
+
+        int bound = max(startID, getMaxID());
+        Queue<int> q;
+        vector<bool> visited(bound + 1, false);
+        q.enqueue(startID);
+        visited[startID] = true;
+
+        while (!q.isEmpty()) {
+            int curr = q.dequeue();
+            result.push_back(curr);
+
+            Location* loc = findLocationById(curr);
+            if (!loc || !loc->active) continue;
+
+            auto edgeNode = loc->adjacencyList.getHead();
+            while (edgeNode) {
+                int nextID = edgeNode->data.destinationID;
+                Location* nextLoc = findLocationById(nextID);
+                if (nextLoc && nextLoc->active && nextID >= 0 && nextID <= bound && !visited[nextID]) {
+                    visited[nextID] = true;
+                    q.enqueue(nextID);
+                }
+                edgeNode = edgeNode->next;
+            }
+        }
+        return result;
+    }
+
+    vector<int> DFS(int startID) {
+        vector<int> result;
+        Location* start = findLocationById(startID);
+        if (!start || !start->active || startID < 0)
+            return result;
+
+        int bound = max(startID, getMaxID());
+        Stack<int> s;
+        vector<bool> visited(bound + 1, false);
+        s.push(startID);
+        visited[startID] = true;
+
+        while (!s.isEmpty()) {
+            int curr = s.pop();
+            result.push_back(curr);
+
+            Location* loc = findLocationById(curr);
+            if (!loc || !loc->active) continue;
+
+            auto edgeNode = loc->adjacencyList.getHead();
+            while (edgeNode) {
+                int nextID = edgeNode->data.destinationID;
+                Location* nextLoc = findLocationById(nextID);
+                if (nextLoc && nextLoc->active && nextID >= 0 && nextID <= bound && !visited[nextID]) {
+                    visited[nextID] = true;
+                    s.push(nextID);
+                }
+                edgeNode = edgeNode->next;
+            }
+        }
+        return result;
+    }
+
+    void saveLocationsToFile(ofstream& file) const {
+        auto node = locations.getHead();
+        while (node) {
+            if (node->data.active) {
+                file << node->data.id << "," << node->data.name << ","
+                     << node->data.region << "," << (node->data.active ? 1 : 0) << "\n";
+            }
+            node = node->next;
+        }
+    }
+
+    void saveRoutesToFile(ofstream& file) const {
+        auto node = locations.getHead();
+        while (node) {
+            if (node->data.active) {
+                auto edgeNode = node->data.adjacencyList.getHead();
+                while (edgeNode) {
+                    if (node->data.id < edgeNode->data.destinationID) { // Prevent duplicates
+                        file << node->data.id << "," << edgeNode->data.destinationID << ","
+                             << edgeNode->data.distance << "," << edgeNode->data.travelTime << ","
+                             << edgeNode->data.travelCost << "\n";
+                    }
+                    edgeNode = edgeNode->next;
+                }
+            }
+            node = node->next;
+        }
+    }
+};
+
+struct HeapNode {
+    int locationID;
+    double weight;
+};
+
+class MinHeap {
+private:
+    vector<HeapNode> heap;
+
+    void heapifyUp(int index) {
+        while (index > 0) {
+            int parent = (index - 1) / 2;
+            if (heap[index].weight < heap[parent].weight) {
+                swap(heap[index], heap[parent]);
+                index = parent;
+            }
+            else break;
+        }
+    }
+
+    void heapifyDown(int index) {
+        int size = heap.size();
+        while (true) {
+            int smallest = index;
+            int left = 2 * index + 1;
+            int right = 2 * index + 2;
+            if (left < size && heap[left].weight < heap[smallest].weight)
+                smallest = left;
+            if (right < size && heap[right].weight < heap[smallest].weight)
+                smallest = right;
+            if (smallest != index) {
+                swap(heap[index], heap[smallest]);
+                index = smallest;
+            }
+            else break;
+        }
+    }
+
+public:
+    void insert(int id, double weight) {
+        heap.push_back({id, weight});
+        heapifyUp(heap.size() - 1);
+    }
+
+    HeapNode extractMin() {
+        if (heap.empty())
+            throw out_of_range("Heap is empty");
+
+        HeapNode min = heap[0];
+        heap[0] = heap.back();
+        heap.pop_back();
+        if (!heap.empty())
+            heapifyDown(0);
+
+        return min;
+    }
+
+    bool isEmpty() const {
+        return heap.empty();
+    }
+};
+
+class RouteFinder {
+public:
+    struct RouteResult {
+        bool found;
+        int sourceID;
+        int destID;
+        string preference;
+        vector<int> path;
+        double totalDistance;
+        double totalTime;
+        double totalCost;
+
+        RouteResult() : found(false), sourceID(0), destID(0), totalDistance(0), totalTime(0), totalCost(0) {}
+    };
+
+    static RouteResult findRoute(Graph& graph, int sourceID, int destID, const string& preference) {
+        RouteResult result;
+        result.sourceID = sourceID;
+        result.destID = destID;
+        result.preference = preference;
+
+        if (sourceID < 0 || destID < 0)
+            return result;
+
+        Location* src = graph.findLocationById(sourceID);
+        Location* dst = graph.findLocationById(destID);
+        if (!src || !dst || !src->active || !dst->active)
+            return result;
+
+        if (sourceID == destID) {
+            result.found = true;
+            result.path.push_back(sourceID);
+            return result;
+        }
+
+        int bound = max({sourceID, destID, graph.getMaxID()});
+        vector<double> dist(bound + 1, 1e18);
+        vector<int> prev(bound + 1, -1);
+        vector<bool> visited(bound + 1, false);
+
+        dist[sourceID] = 0;
+        MinHeap pq;
+        pq.insert(sourceID, 0);
+
+        while (!pq.isEmpty()) {
+            HeapNode current = pq.extractMin();
+            int u = current.locationID;
+
+            if (u < 0 || u > bound || visited[u]) continue;
+            visited[u] = true;
+            if (u == destID) break;
+
+            Location* loc = graph.findLocationById(u);
+            if (!loc || !loc->active) continue;
+
+            auto edgeNode = loc->adjacencyList.getHead();
+            while (edgeNode) {
+                Edge& edge = edgeNode->data;
+                int v = edge.destinationID;
+                Location* nextLoc = graph.findLocationById(v);
+                if (nextLoc && nextLoc->active && v >= 0 && v <= bound &&
+                    edge.distance >= 0 && edge.travelTime >= 0 && edge.travelCost >= 0) {
+                    double weight = 0;
+                    if (preference == "Shortest")
+                        weight = edge.distance;
+                    else if (preference == "Fastest")
+                        weight = edge.travelTime;
+                    else if (preference == "Cheapest")
+                        weight = edge.travelCost;
+                    else
+                        return result;
+
+                    if (dist[u] + weight < dist[v]) {
+                        dist[v] = dist[u] + weight;
+                        prev[v] = u;
+                        pq.insert(v, dist[v]);
+                    }
+                }
+                edgeNode = edgeNode->next;
+            }
+        }
+
+        if (dist[destID] == 1e18)
+            return result;
+
+        result.found = true;
+        int curr = destID;
+        while (curr != -1) {
+            result.path.push_back(curr);
+            curr = prev[curr];
+        }
+        reverse(result.path.begin(), result.path.end());
+
+        for (size_t i = 0; i + 1 < result.path.size(); ++i) {
+            Location* loc = graph.findLocationById(result.path[i]);
+            if (!loc) continue;
+            auto edgeNode = loc->adjacencyList.getHead();
+            while (edgeNode) {
+                if (edgeNode->data.destinationID == result.path[i + 1]) {
+                    result.totalDistance += edgeNode->data.distance;
+                    result.totalTime += edgeNode->data.travelTime;
+                    result.totalCost += edgeNode->data.travelCost;
+                    break;
+                }
+                edgeNode = edgeNode->next;
+            }
+        }
+        return result;
+    }
+};
+
+class TravelRecord {
+public:
+    int sourceID;
+    int destID;
+    string preference;
+    vector<int> path;
+    double totalDistance;
+    double totalTime;
+    double totalCost;
+
+    TravelRecord() : sourceID(0), destID(0), totalDistance(0), totalTime(0), totalCost(0) {}
+    TravelRecord(int src, int dst, string pref, vector<int> p, double dist, double time, double cost)
+        : sourceID(src), destID(dst), preference(pref), path(p), totalDistance(dist), totalTime(time), totalCost(cost) {}
+
+    string pathToString() const {
+        string res = "";
+        for (size_t i = 0; i < path.size(); ++i) {
+            res += to_string(path[i]);
+            if (i < path.size() - 1)
+                res += "-";
+        }
+        return res;
+    }
+};
+
+class FileManager {
+public:
+    static void loadLocations(Graph& graph, const string& filename = "data/Locations.csv") {
+        ifstream file(filename);
+        if (!file.is_open()) return;
+        string line;
+        getline(file, line);
+        while (getline(file, line)) {
+            if (line.empty()) continue;
+            stringstream ss(line);
+            string idStr, name, region, activeStr;
+            if (getline(ss, idStr, ',') && getline(ss, name, ',') && getline(ss, region, ',') && getline(ss, activeStr, ',')) {
+                try {
+                    int id = stoi(idStr);
+                    bool active = (activeStr == "1" || activeStr == "true" || activeStr == " true");
+                    graph.addLocation(Location(id, name, region, active));
+                }
+                catch (...) {}
+            }
+        }
+    }
+
+    static void loadRoutes(Graph& graph, const string& filename = "data/Routes.csv") {
+        ifstream file(filename);
+        if (!file.is_open()) return;
+        string line;
+        getline(file, line);
+        while (getline(file, line)) {
+            if (line.empty()) continue;
+            stringstream ss(line);
+            string srcStr, dstStr, distStr, timeStr, costStr;
+            if (getline(ss, srcStr, ',') && getline(ss, dstStr, ',') && getline(ss, distStr, ',') && getline(ss, timeStr, ',') && getline(ss, costStr, ',')) {
+                try {
+                    graph.addRoute(stoi(srcStr), stoi(dstStr), stod(distStr), stod(timeStr), stod(costStr));
+                }
+                catch (...) {}
+            }
+        }
+    }
+
+    static void saveLocations(const Graph& graph, const string& filename = "data/Locations.csv") {
+        ofstream file(filename);
+        file << "ID,Name,Region,Active\n";
+        graph.saveLocationsToFile(file);
+    }
+
+    static void saveRoutes(const Graph& graph, const string& filename = "data/Routes.csv") {
+        ofstream file(filename);
+        file << "SourceID,DestinationID,Distance,Time,Cost\n";
+        graph.saveRoutesToFile(file);
+    }
+
+    static void loadHistory(vector<TravelRecord>& history, const string& filename = "data/History.csv") {
+        ifstream file(filename);
+        if (!file.is_open()) return;
+        string line;
+        getline(file, line);
+        while (getline(file, line)) {
+            if (line.empty()) continue;
+            stringstream ss(line);
+            string srcStr, dstStr, pref, pathStr, distStr, timeStr, costStr;
+            if (getline(ss, srcStr, ',') && getline(ss, dstStr, ',') && getline(ss, pref, ',') && getline(ss, pathStr, ',') && getline(ss, distStr, ',') && getline(ss, timeStr, ',') && getline(ss, costStr, ',')) {
+                try {
+                    vector<int> path;
+                    if (!pathStr.empty() && pathStr.front() == '"')
+                        pathStr = pathStr.substr(1);
+                    if (!pathStr.empty() && pathStr.back() == '"')
+                        pathStr.pop_back();
+
+                    stringstream pSS(pathStr);
+                    string idStr;
+                    while (getline(pSS, idStr, '-'))
+                        path.push_back(stoi(idStr));
+
+                    history.push_back(TravelRecord(stoi(srcStr), stoi(dstStr), pref, path, stod(distStr), stod(timeStr), stod(costStr)));
+                }
+                catch (...) {}
+            }
+        }
+    }
+
+    static void saveHistory(const vector<TravelRecord>& history, const string& filename = "data/History.csv") {
+        ofstream file(filename);
+        file << "SourceID,DestinationID,Preference,Path,Distance,Time,Cost\n";
+        for (const auto& rec : history) {
+            file << rec.sourceID << "," << rec.destID << "," << rec.preference << ",\""
+                 << rec.pathToString() << "\"," << rec.totalDistance << ","
+                 << rec.totalTime << "," << rec.totalCost << "\n";
+        }
     }
 };
