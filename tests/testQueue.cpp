@@ -8,7 +8,7 @@ int main()
 
         Queue<string> q;
         // q.dequeue();
-        cout << q.getsize() << endl;
+        cout << q.getSize()<< endl;
         q.enqueue("hamid");
         q.enqueue("ali");
         q.enqueue("mudassir");
@@ -17,18 +17,15 @@ int main()
         q.enqueue("faisal");
         q.enqueue("abc");
         q.enqueue("xyz");
-        cout << q.getsize() << endl;
-        q.display();
+        cout << q.getSize() << endl;
+
         q.dequeue();
         q.dequeue();
         q.dequeue();
         q.dequeue();
         q.dequeue();
         q.dequeue();
-        cout << q.getsize() << endl;
-        q.peek();
-        q.display();
-    }
+    }  
     catch (exception &e)
     {
         cout << e.what();

@@ -1,0 +1,41 @@
+ID,Name,Region,Active
+1,Lahore,Punjab,1
+2,Karachi,Sindh,1
+3,Islamabad,ICT,1
+4,Rawalpindi,Punjab,1
+5,Faisalabad,Punjab,1
+6,Multan,Punjab,1
+7,Peshawar,Khyber Pakhtunkhwa,1
+8,Quetta,Balochistan,1
+9,Hyderabad,Sindh,1
+10,Sukkur,Sindh,1
+11,Gujranwala,Punjab,1
+12,Sialkot,Punjab,1
+13,Gujrat,Punjab,1
+14,Jhelum,Punjab,1
+15,Sahiwal,Punjab,1
+16,Okara,Punjab,1
+17,Bahawalpur,Punjab,1
+18,Rahim Yar Khan,Punjab,1
+19,Dera Ghazi Khan,Punjab,1
+20,Dera Ismail Khan,Khyber Pakhtunkhwa,1
+21,Abbottabad,Khyber Pakhtunkhwa,1
+22,Mansehra,Khyber Pakhtunkhwa,1
+23,Mardan,Khyber Pakhtunkhwa,1
+24,Nowshera,Khyber Pakhtunkhwa,1
+25,Larkana,Sindh,1
+26,Dadu,Sindh,1
+27,Khuzdar,Balochistan,1
+28,Bela,Balochistan,1
+29,Hub,Balochistan,1
+30,Gwadar,Balochistan,1
+31,Sibi,Balochistan,1
+32,Thatta,Sindh,1
+33,Sheikhupura,Punjab,1
+34,Pindi Bhattian,Punjab,1
+35,Gojra,Punjab,1
+36,Shorkot,Punjab,1
+37,Khanewal,Punjab,1
+38,Moro,Sindh,1
+39,Rohri,Sindh,1
+40,Shikarpur,Sindh,1
