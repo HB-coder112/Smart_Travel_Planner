@@ -1,0 +1,4 @@
+SourceID,DestinationID,Preference,Path,Distance,Time,Cost
+1,23,Shortest,"1-11-13-14-3-7-23",585,8.2,16380
+1,23,Fastest,"1-33-34-3-7-23",620,6.6,18460
+1,23,Cheapest,"1-11-13-14-4-3-7-23",585,8.3,16360

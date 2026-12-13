@@ -9,15 +9,15 @@ int main() {
     s.push(20);
     s.push(30);
 
-    s.display();
+    s.isEmpty();
 
     cout << "Top element: " << s.peek() << endl;
-    cout << "Size: " << s.size() << endl;
+    cout << "Size: " << s.getSize() << endl;
 
     s.pop();
-    s.display();
+    
 
-    s.clear();
+ 
 
     cout << "Empty? " << (s.isEmpty() ? "Yes" : "No") << endl;
 
@@ -25,7 +25,7 @@ int main() {
 
     names.push("Ali");
     names.push("Sara");
-    names.display();
+   
 
     return 0;
 }
