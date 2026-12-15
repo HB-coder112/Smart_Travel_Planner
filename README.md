@@ -113,7 +113,6 @@ On Linux, change the include line in `TravelTUI.cpp` from `#include <ncurses/ncu
 
 Make the terminal window at least **62 columns by 18 rows**. A maximized window is best.
 
-If borders and arrows appear as strange characters on Windows, the console is not using UTF-8. Add `system("chcp 65001 > nul");` and `setlocale(LC_ALL, ".UTF-8");` in place of `setlocale(LC_ALL, "");` inside `run()`.
 
 ## Using the Console Version
 
