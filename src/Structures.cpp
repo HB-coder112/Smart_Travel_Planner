@@ -712,6 +712,64 @@ public:
             cout << "No routes available.\n";
     }
 
+    // ---- Read-only helpers used by TravelTUI.cpp ----
+
+    // All active locations, in the order they were added.
+    vector<const Location *> listLocations() const
+    {
+        vector<const Location *> result;
+        auto node = locations.getHead();
+        while (node)
+        {
+            if (node->data.active)
+                result.push_back(&node->data);
+
+            node = node->next;
+        }
+        return result;
+    }
+
+    // Routes leaving a location that lead to an active location.
+    vector<Edge> routesOf(const Location &loc) const
+    {
+        vector<Edge> result;
+        auto edgeNode = loc.adjacencyList.getHead();
+        while (edgeNode)
+        {
+            if (findLocationById(edgeNode->data.destinationID))
+                result.push_back(edgeNode->data);
+
+            edgeNode = edgeNode->next;
+        }
+        return result;
+    }
+
+    // Number of two-way routes, counting each one once.
+    int routeCount() const
+    {
+        int count = 0;
+        for (const Location *loc : listLocations())
+            for (const Edge &edge : routesOf(*loc))
+                if (loc->id < edge.destinationID)
+                    count++;
+
+        return count;
+    }
+
+    // True if a direct route joins the two locations.
+    bool findRoute(int sourceID, int destID) const
+    {
+        Location *source = findLocationById(sourceID);
+        if (!source)
+            return false;
+
+        for (const Edge &edge : routesOf(*source))
+            if (edge.destinationID == destID)
+                return true;
+
+        return false;
+    }
+
     int getMaxID() const
     {
         int maxId = 0;

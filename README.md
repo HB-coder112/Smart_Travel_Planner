@@ -1,14 +1,23 @@
 # Smart Travel Planner
 
-A console application developed in C++ for managing cities and the routes between them. It finds the shortest, fastest or cheapest route using Dijkstra's algorithm, and most data structures are built from scratch.
+A C++ application for managing cities and the routes between them. It finds the shortest, fastest or cheapest route using Dijkstra's algorithm, and most data structures are built from scratch.
+
+The project has **two interfaces** that share the same backend and the same data files:
+
+| Version | File | Description |
+|---|---|---|
+| Console version | `src/Smart_travel_Planner.cpp` | Simple numbered text menus |
+| Terminal interface (TUI) | `src/TravelTUI.cpp` | Full screen interface with panels, colours and keyboard navigation |
 
 ## Features
 
 * **Location management:** add, update, remove, search and display cities.
 * **Route management:** add, update, remove and display routes by city name.
 * **Route finder:** find the shortest, fastest or cheapest route between two cities.
+* **Route comparison:** the TUI shows all three preferences side by side.
 * **Graph exploration:** visit all reachable cities using BFS or DFS.
 * **Travel history:** save the routes you have searched.
+* **Dashboard:** the TUI shows totals, the busiest cities and recent searches.
 * **File storage:** load data from CSV files and save it on exit.
 
 City names are not case sensitive, and two cities cannot have the same id or name.
@@ -38,16 +47,20 @@ Routes work in both directions.
 
 ```text
 Smart_Travel_Planner/
-├── data/
+├── assests/
 │   ├── Locations.csv
 │   ├── Routes.csv
-│   └── History.csv              (created by the program)
+│   └── History.csv    
 ├── src/
-│   ├── Structures.cpp           (data structures and file handling)
-│   └── Smart_travel_Planner.cpp (menus and main function)
+│   ├── Structures.cpp              (data structures, graph and file handling)
+│   ├── Smart_travel_Planner.cpp    (console version)
+│   └── TravelTUI.cpp               (terminal interface version)
 ├── tests/
 └── README.md
 ```
+
+Both versions include `Structures.cpp`, so compile only the file of the version you want to run.
+
 ## Get the Project
 
 Clone the repository with Git:
@@ -61,7 +74,9 @@ You can also download it without Git. Open the [repository page](https://github.
 
 ## Build and Run
 
-You need a C++ compiler that supports C++11 or later, such as g++. Run these commands from the project's main folder:
+You need a C++ compiler that supports C++17, such as g++. Always run the program from the project's main folder. Otherwise it cannot find the `data` folder.
+
+### Console version
 
 ```bash
 g++ -std=c++17 src/Smart_travel_Planner.cpp -o planner
@@ -70,11 +85,37 @@ g++ -std=c++17 src/Smart_travel_Planner.cpp -o planner
 
 On Windows, run `planner.exe` instead of `./planner`.
 
-Compile only `Smart_travel_Planner.cpp`, because it already includes `Structures.cpp`.
+### Terminal interface (TUI)
 
-**Important:** Always run the program from the main folder. Otherwise it cannot find the `data` folder.
+The TUI needs the **ncurses** library.
 
-## Main Menu
+**Windows (MSYS2 UCRT64 terminal)**
+
+Install Library
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-ncurses
+```
+
+```bash
+g++ -std=c++17 src/TravelTUI.cpp -o planner-tui -DNCURSES_STATIC -lncursesw
+./planner-tui
+```
+
+**Linux (Ubuntu)**
+
+```bash
+sudo apt install g++ libncurses-dev
+g++ -std=c++17 src/TravelTUI.cpp -o planner-tui -lncursesw
+./planner-tui
+```
+
+On Linux, change the include line in `TravelTUI.cpp` from `#include <ncurses/ncurses.h>` to `#include <ncurses.h>`.
+
+Make the terminal window at least **62 columns by 18 rows**. A maximized window is best.
+
+If borders and arrows appear as strange characters on Windows, the console is not using UTF-8. Add `system("chcp 65001 > nul");` and `setlocale(LC_ALL, ".UTF-8");` in place of `setlocale(LC_ALL, "");` inside `run()`.
+
+## Using the Console Version
 
 ```text
 1. Location Management
@@ -86,6 +127,21 @@ Compile only `Smart_travel_Planner.cpp`, because it already includes `Structures
 ```
 
 Choose option **6** to keep your changes.
+
+## Using the TUI
+
+The left side is the menu and the right side shows the selected page. Press **Tab** to move between them. Pressing **q** saves your changes and quits.
+
+| Screen | Keys |
+|---|---|
+| Menu | `↑` `↓` move, `Enter` open, `1` to `6` jump to a page, `Tab` switch pane |
+| Locations | `a` add, `e` edit, `d` delete, `/` search, `r` reset search |
+| Routes | `a` add, `e` edit, `d` delete, `↑` `↓` scroll |
+| Find Route | `↑` `↓` change field, `←` `→` change preference, `Enter` or `f` find, `s` save to history |
+| Explore | `Enter` choose a start city, `b` BFS, `d` DFS |
+| History | `↑` `↓` scroll, `c` clear history |
+
+In pop up windows, type to search or enter a value, press **Enter** to accept and **Esc** to cancel.
 
 ## Data File Format
 
@@ -103,7 +159,7 @@ SourceID,DestinationID,Distance,Time,Cost
 1,33,40,0.8,1200
 ```
 
-Distance is in kilometres, time is in hours and cost is in Pakistani rupees.
+Distance is in kilometres, time is in hours and cost is in Pakistani rupees. Names and regions must not contain commas.
 
 ## About the Data
 
@@ -117,6 +173,7 @@ Each file in `tests/` can be compiled on its own. For example:
 g++ -std=c++17 tests/testBST.cpp -o testBST
 ./testBST
 ```
+
 ## Developers
 
 <p align="center">Developed with ❤️ by</p>
