@@ -1,5 +1,9 @@
 #include <iostream>
 #include <string>
+#include <limits>
+#include <climits>
+#include <cmath>
+#include <cctype>
 #include <vector>
 #include <fstream>
 #include <sstream>
