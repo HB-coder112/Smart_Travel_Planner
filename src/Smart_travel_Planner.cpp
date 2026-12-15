@@ -313,7 +313,8 @@ public:
         {
             displayMainMenu();
             cin >> choice;
-            if(!choice) return;
+            if (!choice)
+                return;
             switch (choice)
             {
             case 1:
