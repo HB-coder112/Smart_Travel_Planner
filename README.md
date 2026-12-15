@@ -113,6 +113,12 @@ On Linux, change the include line in `TravelTUI.cpp` from `#include <ncurses/ncu
 
 Make the terminal window at least **62 columns by 18 rows**. A maximized window is best.
 
+### Quick option for Windows
+
+If you do not want to install a compiler, download `Smart_Travel_Planner_Windows.zip` from the
+[Releases](https://github.com/HB-coder112/Smart_Travel_Planner/releases) page and extract it.
+Keep `planner-tui.exe` next to the `assets` folder and run it from that folder.
+
 
 ## Using the Console Version
 

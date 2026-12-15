@@ -1129,7 +1129,7 @@ public:
 class FileManager
 {
 public:
-    static void loadLocations(Graph &graph, const string &filename = "data/Locations.csv")
+    static void loadLocations(Graph &graph, const string &filename = "assets/Locations.csv")
     {
         ifstream file(filename);
         if (!file.is_open())
@@ -1157,7 +1157,7 @@ public:
         }
     }
 
-    static void loadRoutes(Graph &graph, const string &filename = "data/Routes.csv")
+    static void loadRoutes(Graph &graph, const string &filename = "assets/Routes.csv")
     {
         ifstream file(filename);
         if (!file.is_open())
@@ -1183,21 +1183,21 @@ public:
         }
     }
 
-    static void saveLocations(const Graph &graph, const string &filename = "data/Locations.csv")
+    static void saveLocations(const Graph &graph, const string &filename = "assets/Locations.csv")
     {
         ofstream file(filename);
         file << "ID,Name,Region,Active\n";
         graph.saveLocationsToFile(file);
     }
 
-    static void saveRoutes(const Graph &graph, const string &filename = "data/Routes.csv")
+    static void saveRoutes(const Graph &graph, const string &filename = "assets/Routes.csv")
     {
         ofstream file(filename);
         file << "SourceID,DestinationID,Distance,Time,Cost\n";
         graph.saveRoutesToFile(file);
     }
 
-    static void loadHistory(vector<TravelRecord> &history, const string &filename = "data/History.csv")
+    static void loadHistory(vector<TravelRecord> &history, const string &filename = "assets/History.csv")
     {
         ifstream file(filename);
         if (!file.is_open())
@@ -1234,7 +1234,7 @@ public:
         }
     }
 
-    static void saveHistory(const vector<TravelRecord> &history, const string &filename = "data/History.csv")
+    static void saveHistory(const vector<TravelRecord> &history, const string &filename = "assets/History.csv")
     {
         ofstream file(filename);
         file << "SourceID,DestinationID,Preference,Path,Distance,Time,Cost\n";
